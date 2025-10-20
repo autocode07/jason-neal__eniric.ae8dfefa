@@ -395,7 +395,7 @@ def unitary_gaussian(
     if not isinstance(x, np.ndarray):
         raise TypeError
 
-    sigma = np.abs(fwhm) / (2 * np.sqrt(2 * np.log(2)))
+    sigma = np.abs(fwhm) / np.sqrt(2 * np.log(2))
     amp = 1.0 / (sigma * np.sqrt(2 * np.pi))
     tau = -((x - center) ** 2) / (2 * (sigma ** 2))
     result = amp * np.exp(tau)
