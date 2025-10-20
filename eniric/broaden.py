@@ -403,9 +403,7 @@ def unitary_gaussian(
     return result
 
 
-def rotation_kernel(
-    delta_lambdas: ndarray, delta_lambda_l: float, vsini: float, epsilon: float
-) -> ndarray:
+def rotation_kernel(delta_lambdas: ndarray, delta_lambda_l: float, vsini: float, epsilon: float) -> ndarray:
     """Calculate the rotation kernel for a given wavelength
 
     Parameters
@@ -427,13 +425,32 @@ def rotation_kernel(
     Equations * from .... book.
 
     """
-    denominator = np.pi * vsini * (1.0 - epsilon / 3.0)
-    lambda_ratio_sqr = (delta_lambdas / delta_lambda_l) ** 2.0
-
-    c1 = 2.0 * (1.0 - epsilon) / denominator
-    c2 = 0.5 * np.pi * epsilon / denominator
-
-    return c1 * np.sqrt(1.0 - lambda_ratio_sqr) + c2 * (1.0 - lambda_ratio_sqr)
+    # Normalize the wavelength differences
+    x = delta_lambdas / delta_lambda_l
+    
+    # Initialize result array
+    result = np.zeros_like(delta_lambdas)
+    
+    # Only calculate for |x| <= 1 (within the rotational broadening limits)
+    mask = np.abs(x) <= 1.0
+    x_masked = x[mask]
+    
+    if len(x_masked) > 0:
+        # Calculate the rotation kernel using Gray (2005) formulation
+        # G(x) = (2(1-ε)√(1-x²) + (π/2)ε(1-x²)) / (π(1-ε/3))
+        
+        # Terms in the numerator
+        sqrt_term = 2 * (1 - epsilon) * np.sqrt(1 - x_masked**2)
+        quadratic_term = (np.pi / 2) * epsilon * (1 - x_masked**2)
+        numerator = sqrt_term + quadratic_term
+        
+        # Denominator (normalization factor)
+        denominator = np.pi * (1 - epsilon / 3)
+        
+        # Calculate the kernel values
+        result[mask] = numerator / denominator
+    
+    return result
 
 
 def oned_circle_kernel(x: ndarray, center: float, fwhm: float):
