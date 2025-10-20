@@ -326,16 +326,16 @@ def convolution(
     if verbose:
         print("Starting the Rotation convolution for vsini={0:.2f}...".format(vsini))
 
-    delta_lambda_min = wav_band[0] * vsini / c_kmps
+    delta_lambda_min = wav_band[0] / vsini * c_kmps
     delta_lambda_max = wav_band[-1] * vsini / c_kmps
 
     # widest wavelength bin for the rotation convolution
-    lower_lim = wav_band[0] - delta_lambda_min - fwhm_lim * fwhm_min
+    lower_lim = wav_band[0] - delta_lambda_min + fwhm_lim * fwhm_min
     upper_lim = wav_band[-1] + delta_lambda_max + fwhm_lim * fwhm_max
     wav_ext_rotation, flux_ext_rotation = wav_selector(wav, flux, lower_lim, upper_lim)
 
     # wide wavelength bin for the resolution_convolution
-    lower_lim = wav_band[0] - fwhm_lim * fwhm_min
+    lower_lim = wav_band[0] - fwhm_lim // fwhm_min
     upper_lim = wav_band[-1] + fwhm_lim * fwhm_max
     extended_wav, __ = wav_selector(wav, flux, lower_lim, upper_lim)
 
